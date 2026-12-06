@@ -1,0 +1,173 @@
+{
+  "info": {
+    "name": "Sahulat API",
+    "description": "FemHack 2026 - Sahulat services platform. Set {{baseUrl}} (default http://localhost:5000/api). Login requests auto-save the token into collection variables.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "adminToken", "value": "" },
+    { "key": "customerToken", "value": "" },
+    { "key": "providerToken", "value": "" },
+    { "key": "bookingId", "value": "" },
+    { "key": "trackingNumber", "value": "SH-2026-0001" },
+    { "key": "serviceId", "value": "" },
+    { "key": "providerProfileId", "value": "" },
+    { "key": "providerUserId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register (customer)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"New Customer\",\n  \"email\": \"new.customer@sahulat.pk\",\n  \"password\": \"Pass@123\",\n  \"role\": \"customer\",\n  \"city\": \"Karachi\"\n}" }
+          }
+        },
+        {
+          "name": "Register (admin, needs invite code)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"New Admin\",\n  \"email\": \"new.admin@sahulat.pk\",\n  \"password\": \"Pass@123\",\n  \"role\": \"admin\",\n  \"adminInviteCode\": \"SAHULAT-ADMIN-2026\"\n}" }
+          }
+        },
+        {
+          "name": "Login (admin)",
+          "event": [{ "listen": "test", "script": { "exec": ["const d=pm.response.json(); if(d.token) pm.collectionVariables.set('adminToken', d.token);"], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@sahulat.pk\",\n  \"password\": \"Admin@123\"\n}" }
+          }
+        },
+        {
+          "name": "Login (customer)",
+          "event": [{ "listen": "test", "script": { "exec": ["const d=pm.response.json(); if(d.token) pm.collectionVariables.set('customerToken', d.token);"], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"customer@sahulat.pk\",\n  \"password\": \"Customer@123\"\n}" }
+          }
+        },
+        {
+          "name": "Login (provider)",
+          "event": [{ "listen": "test", "script": { "exec": ["const d=pm.response.json(); if(d.token){pm.collectionVariables.set('providerToken', d.token); pm.collectionVariables.set('providerUserId', d.user.id);}"], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"provider@sahulat.pk\",\n  \"password\": \"Provider@123\"\n}" }
+          }
+        },
+        {
+          "name": "Me (customer)",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }], "url": "{{baseUrl}}/auth/me" }
+        }
+      ]
+    },
+    {
+      "name": "Services",
+      "item": [
+        {
+          "name": "List services (saves first serviceId)",
+          "event": [{ "listen": "test", "script": { "exec": ["const d=pm.response.json(); if(d.services && d.services.length) pm.collectionVariables.set('serviceId', d.services[0]._id);"], "type": "text/javascript" } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/services?category=home" }
+        },
+        {
+          "name": "Create service (admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/services",
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Carpentry\",\n  \"category\": \"home\",\n  \"basePrice\": 1800,\n  \"description\": \"Furniture repair\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Providers",
+      "item": [
+        {
+          "name": "Apply as provider (upload docs)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{providerToken}}" }],
+            "url": "{{baseUrl}}/providers/apply",
+            "body": { "mode": "formdata", "formdata": [
+              { "key": "businessName", "value": "My Services", "type": "text" },
+              { "key": "serviceAreas", "value": "Karachi, DHA", "type": "text" },
+              { "key": "categories", "value": "home", "type": "text" },
+              { "key": "documents", "type": "file", "src": [] }
+            ] }
+          }
+        },
+        { "name": "My provider profile", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{providerToken}}" }], "url": "{{baseUrl}}/providers/me" } },
+        { "name": "List verified providers (public)", "request": { "method": "GET", "url": "{{baseUrl}}/providers" } },
+        {
+          "name": "Pending providers (admin, saves id)",
+          "event": [{ "listen": "test", "script": { "exec": ["const d=pm.response.json(); if(d.providers && d.providers.length) pm.collectionVariables.set('providerProfileId', d.providers[0]._id);"], "type": "text/javascript" } }],
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/providers/pending" }
+        },
+        { "name": "Verify provider (admin)", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/providers/{{providerProfileId}}/verify" } },
+        {
+          "name": "Reject provider (admin)",
+          "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/providers/{{providerProfileId}}/reject", "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Documents unclear\"\n}" } }
+        }
+      ]
+    },
+    {
+      "name": "Bookings",
+      "item": [
+        {
+          "name": "Create booking (customer, saves bookingId)",
+          "event": [{ "listen": "test", "script": { "exec": ["const d=pm.response.json(); if(d.booking){pm.collectionVariables.set('bookingId', d.booking._id); pm.collectionVariables.set('trackingNumber', d.booking.trackingNumber);}"], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": "{{baseUrl}}/bookings",
+            "body": { "mode": "raw", "raw": "{\n  \"serviceId\": \"{{serviceId}}\",\n  \"providerId\": \"{{providerUserId}}\",\n  \"area\": \"Clifton\",\n  \"address\": \"Block 5\"\n}" }
+          }
+        },
+        { "name": "List my bookings", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }], "url": "{{baseUrl}}/bookings?status=Requested" } },
+        { "name": "Get booking by id", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }], "url": "{{baseUrl}}/bookings/{{bookingId}}" } },
+        {
+          "name": "Update status (provider) -> Accepted",
+          "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{providerToken}}" }], "url": "{{baseUrl}}/bookings/{{bookingId}}/status", "body": { "mode": "raw", "raw": "{\n  \"status\": \"Accepted\",\n  \"note\": \"On my way soon\"\n}" } }
+        },
+        {
+          "name": "Pay booking (customer, idempotent)",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{customerToken}}" }], "url": "{{baseUrl}}/bookings/{{bookingId}}/pay", "body": { "mode": "raw", "raw": "{\n  \"idempotencyKey\": \"demo-key-001\"\n}" } }
+        },
+        { "name": "Get receipt", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }], "url": "{{baseUrl}}/bookings/{{bookingId}}/receipt" } },
+        {
+          "name": "Review booking (customer)",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{customerToken}}" }], "url": "{{baseUrl}}/bookings/{{bookingId}}/review", "body": { "mode": "raw", "raw": "{\n  \"rating\": 5,\n  \"comment\": \"Excellent service\"\n}" } }
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        { "name": "List", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{providerToken}}" }], "url": "{{baseUrl}}/notifications" } },
+        { "name": "Unread count", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{providerToken}}" }], "url": "{{baseUrl}}/notifications/unread-count" } },
+        { "name": "Mark all read", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{providerToken}}" }], "url": "{{baseUrl}}/notifications/read-all" } }
+      ]
+    },
+    {
+      "name": "Admin & Public",
+      "item": [
+        { "name": "Admin dashboard", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/admin/dashboard" } },
+        { "name": "Public track (no auth)", "request": { "method": "GET", "url": "{{baseUrl}}/track/{{trackingNumber}}" } },
+        { "name": "Health", "request": { "method": "GET", "url": "{{baseUrl}}/health" } }
+      ]
+    }
+  ]
+}

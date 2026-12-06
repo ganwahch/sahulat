@@ -1,0 +1,178 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   DESIGN TOKENS
+   Layout: an app shell with a soft tinted ground, elevated
+   surfaces, cool-biased neutrals, and a green→blue brand accent.
+   Every surface/text/border reads from a token so the light and
+   dark themes stay consistent and the toggle flips both ways.
+   ============================================================ */
+:root {
+  --bg: #f6f8fb;              /* page ground (cool off-white) */
+  --bg-tint-a: rgba(37, 99, 235, 0.06);
+  --bg-tint-b: rgba(22, 163, 74, 0.06);
+  --surface: #ffffff;         /* cards, inputs */
+  --surface-sunken: #eef2f7;  /* table heads, chips, muted fills */
+  --border: #e2e8f0;          /* hairline borders */
+  --border-strong: #cbd5e1;
+  --fg: #0f172a;              /* primary text */
+  --fg-muted: #64748b;        /* secondary text */
+  --brand-green: #16a34a;
+  --brand-blue: #2563eb;
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.12);
+  --shadow-lg: 0 12px 32px -12px rgba(15, 23, 42, 0.22);
+}
+
+.dark {
+  --bg: #0b1120;
+  --bg-tint-a: rgba(37, 99, 235, 0.14);
+  --bg-tint-b: rgba(22, 163, 74, 0.12);
+  --surface: #121a2b;
+  --surface-sunken: #1b2436;
+  --border: #243049;
+  --border-strong: #334155;
+  --fg: #e8edf6;
+  --fg-muted: #94a3b8;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 28px -14px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 16px 40px -16px rgba(0, 0, 0, 0.7);
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3 {
+    font-family: 'Space Grotesk', 'Inter', ui-sans-serif, sans-serif;
+    text-wrap: balance;
+    letter-spacing: -0.015em;
+    color: var(--fg);
+  }
+  table, .tabular { font-variant-numeric: tabular-nums; }
+  :focus-visible {
+    outline: 2px solid var(--brand-blue);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  body {
+    color: var(--fg);
+    background:
+      radial-gradient(900px 500px at 100% -10%, var(--bg-tint-a), transparent 60%),
+      radial-gradient(800px 500px at -10% 0%, var(--bg-tint-b), transparent 55%),
+      var(--bg);
+    background-attachment: fixed;
+    min-height: 100vh;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+}
+
+@layer components {
+  /* ---- Buttons ---- */
+  .btn {
+    @apply relative inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-all duration-200 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-primary {
+    @apply btn text-white;
+    background-image: linear-gradient(135deg, var(--brand-green), #15803d);
+    box-shadow: var(--shadow);
+  }
+  .btn-primary:hover { @apply -translate-y-0.5; box-shadow: var(--shadow-lg); }
+  .btn-blue {
+    @apply btn text-white;
+    background-image: linear-gradient(135deg, var(--brand-blue), #1d4ed8);
+    box-shadow: var(--shadow);
+  }
+  .btn-blue:hover { @apply -translate-y-0.5; box-shadow: var(--shadow-lg); }
+  .btn-ghost {
+    @apply btn;
+    background: var(--surface);
+    color: var(--fg);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { background: var(--surface-sunken); @apply -translate-y-0.5; }
+
+  /* ---- Form controls ---- */
+  .input {
+    @apply w-full rounded-lg px-3 py-2 text-sm outline-none transition;
+    background: var(--surface);
+    color: var(--fg);
+    border: 1px solid var(--border);
+  }
+  .input:focus { border-color: var(--brand-blue); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18); }
+  .input::placeholder { color: var(--fg-muted); }
+  .label { @apply mb-1 block text-sm font-medium; color: var(--fg); }
+
+  /* ---- Surfaces ---- */
+  .card {
+    @apply rounded-2xl p-5 transition-all duration-300;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .card-hover {
+    @apply card;
+  }
+  .card-hover:hover {
+    @apply -translate-y-1;
+    border-color: color-mix(in srgb, var(--brand-blue) 40%, var(--border));
+    box-shadow: var(--shadow-lg);
+  }
+
+  /* ---- Semantic helpers (used in place of hardcoded slate colors) ---- */
+  .surface { background: var(--surface); }
+  .surface-sunken { background: var(--surface-sunken); }
+  .text-muted { color: var(--fg-muted); }
+  .text-strong { color: var(--fg); }
+  .border-line { border-color: var(--border); }
+  .chip {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
+    background: var(--surface-sunken);
+    color: var(--fg-muted);
+  }
+  .divide-line > * + * { border-color: var(--border); }
+
+  /* ---- Skeleton loader ---- */
+  .skeleton {
+    position: relative;
+    overflow: hidden;
+    border-radius: 0.5rem;
+    background: var(--surface-sunken);
+  }
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--fg) 8%, transparent), transparent);
+    animation: shimmer 1.5s infinite;
+  }
+}
+
+@layer utilities {
+  /* Stagger children entrance */
+  .stagger > * { animation: slideUp 0.5s ease-out both; }
+  .stagger > *:nth-child(1)  { animation-delay: 0.03s; }
+  .stagger > *:nth-child(2)  { animation-delay: 0.08s; }
+  .stagger > *:nth-child(3)  { animation-delay: 0.13s; }
+  .stagger > *:nth-child(4)  { animation-delay: 0.18s; }
+  .stagger > *:nth-child(5)  { animation-delay: 0.23s; }
+  .stagger > *:nth-child(6)  { animation-delay: 0.28s; }
+  .stagger > *:nth-child(7)  { animation-delay: 0.33s; }
+  .stagger > *:nth-child(8)  { animation-delay: 0.38s; }
+  .stagger > *:nth-child(9)  { animation-delay: 0.43s; }
+
+  .text-gradient {
+    background-image: linear-gradient(120deg, var(--brand-green), var(--brand-blue));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
